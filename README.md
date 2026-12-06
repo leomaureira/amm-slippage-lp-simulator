@@ -2,7 +2,6 @@
 
 A small Python project to understand how a constant-product AMM (Uniswap v2 style) prices trades, what a trader pays in slippage, and, in later stages, whether a liquidity provider (LP) earns more in fees than it loses to impermanent loss.
 
-**Status:** Stage 1 (slippage) is complete. Stages 2 and 3 are in progress.
 
 ## Questions this project answers
 
