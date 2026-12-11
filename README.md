@@ -7,7 +7,7 @@ A small Python project to understand how a constant-product AMM (Uniswap v2 styl
 
 1. How much does it cost to trade a given size against a given pool?
 2. Does that cost depend on the pool's absolute size or only on the trade size relative to the pool?
-3. *(Stage 2, in progress)* How does an LP position compare with simply holding the tokens when the price moves?
+3. How does an LP position compare with simply holding the tokens when the price moves?
 4. *(Stage 3, planned)* What is the distribution of LP outcomes (fees minus impermanent loss) over simulated price paths?
 
 ## Model
@@ -52,6 +52,24 @@ Findings:
 
 Code checks (`assert`) verify that the closed-form slippage matches the direct calculation and that `k` never decreases after a swap.
 
+## Stage 2: Impermanent loss
+
+The impermanent loss is the difference between the value of an LP position and the value of simply holding the same tokens, both measured at the current price. It's "impermanent" because it disappears if the price returns to its starting level.
+
+**Formula:** `IL = 2√r / (1 + r) - 1`, where `r = P1/P0` is the ratio of the final price to the initial price. `r > 1` means that the price went up, `r<1 ` means it went down and `r = 1` means there's no change (no loss).
+
+| r   | Price change | Impermanent loss |
+|----:|-------------:|-----------------:|
+| 0.5 | −50%         | −5.72%           |
+| 1.5 | +50%         | −2.02%           |
+| 2   | +100%        | −5.72%           |
+| 4   | +300%        | −20.00%          |
+
+**Key observation:** The formula of the Impermanent loss is symetric (the formula gives the same value for r and 1/r). As a consequence, you can see that the impermanent loss of a price that doubles (r = 2) is the same in the case the price goes to a half (r = 0.5).
+
+**Break-even:** Fees make k grow, so the LP breaks even when `k1/k0 = (1+r)² / (4r)`. For r = 1.5, `k` must grow 4.17%, which with a 0.3% fee needs a cumulative trading volume of about 14 times the pool size (for r = 2: 12.5% and about 42 times). Without enough volume, the LP loses against holding.
+
+
 ## How to run
 
 ```
@@ -69,13 +87,14 @@ amm-slippage-lp-simulator/
 ├── slippage.png
 └── src/
     ├── amm.py                # swap, price, slippage functions
+    ├── lp.py                 # impermanent_loss, lp_vs_hold, and breakeven_r_ratio
     └── stage1_slippage.py    # checks and figures
 ```
 
 ## Roadmap
 
 - [x] Stage 1: slippage vs trade size, pool depth comparison
-- [ ] Stage 2: impermanent loss and LP position value vs holding
+- [x] Stage 2: impermanent loss and LP position value vs holding
 - [ ] Stage 3: Monte Carlo over price paths (LP result = fees - impermanent loss)
 - [ ] Stage 4 (optional): repeat the analysis with public on-chain data from a real pool
 
