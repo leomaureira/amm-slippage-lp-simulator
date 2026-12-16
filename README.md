@@ -85,9 +85,9 @@ This stage simulates 10,000 possible price outcomes for an LP position held for 
   `r = P1 / P0 = exp(−σ²·T/2 + σ·√T·Z)`
 
 where:
-  `σ` is the annual volatility
-  `T` is the time period in years
-  `Z` is a random number with a standard normal distribution (mean 0, standard deviation 1).
+-`σ` is the annual volatility
+-`T` is the time period in years
+-`Z` is a random number with a standard normal distribution (mean 0, standard deviation 1).
 
 ### Without fees
 
