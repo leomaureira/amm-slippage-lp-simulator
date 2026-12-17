@@ -59,10 +59,11 @@ The impermanent loss is the difference between the value of an LP position and t
 **Formula:** `IL = 2√r / (1 + r) - 1`
 
 where:
-  `r = P1/P0` is the ratio of the final price to the initial price. 
-  `r > 1` means that the price went up
-  `r<1 ` means it went down
-  `r = 1` means there's no change (no loss).
+
+-  `r = P1/P0` is the ratio of the final price to the initial price. 
+-  `r > 1` means that the price went up
+-  `r<1 ` means it went down
+-  `r = 1` means there's no change (no loss).
 
 | r   | Price change | Impermanent loss |
 |----:|-------------:|-----------------:|
@@ -71,7 +72,7 @@ where:
 | 2   | +100%        | −5.72%           |
 | 4   | +300%        | −20.00%          |
 
-**Key observation:** The formula of the Impermanent loss is symetric (the formula gives the same value for r and 1/r). As a consequence, you can see that the impermanent loss of a price that doubles (r = 2) is the same in the case the price goes to a half (r = 0.5).
+**Key observation:** The formula of the Impermanent loss is symmetric (the formula gives the same value for r and 1/r). As a consequence, you can see that the impermanent loss of a price that doubles (r = 2) is the same in the case the price goes to a half (r = 0.5).
 
 **Break-even:** Fees make k grow, so the LP breaks even when `k1/k0 = (1+r)² / (4r)`. For r = 1.5, `k` must grow 4.17%, which with a 0.3% fee needs a cumulative trading volume of about 14 times the pool size (for r = 2: 12.5% and about 42 times). Without enough volume, the LP loses against holding.
 
@@ -85,9 +86,10 @@ This stage simulates 10,000 possible price outcomes for an LP position held for 
   `r = P1 / P0 = exp(−σ²·T/2 + σ·√T·Z)`
 
 where:
--`σ` is the annual volatility
--`T` is the time period in years
--`Z` is a random number with a standard normal distribution (mean 0, standard deviation 1).
+
+- `σ` is the annual volatility
+- `T` is the time period in years
+- `Z` is a random number with a standard normal distribution (mean 0, standard deviation 1).
 
 ### Without fees
 
@@ -136,7 +138,10 @@ The simulation puts it at about 4.5. Simulated results for different turnovers:
 | 6        | 75%            | +0.23%      | −1.64%   |
 | 10       | 86%            | +0.81%      | −1.06%   |
 
-### Limitations
+Note: Stage 2 gives the break-even for one specific price move (e.g. r = 1.5 needs about 14x). Here the break-even is for the average over all simulated moves, which is lower because most months have small moves.
+
+
+### Assumptions of the fee model
 
 - `k1 / k0 = 1 + fee × turnover` is an approximation: it assumes small trades, a constant reserve `x`, and no liquidity added or removed during the month.
 - The model has no price drift, volatility is constant, and volume is assumed independent of the price (in practice volume rises with volatility).
@@ -149,6 +154,7 @@ The simulation puts it at about 4.5. Simulated results for different turnovers:
 pip install -r requirements.txt
 cd src
 python stage1_slippage.py
+python stage3_montecarlo.py
 ```
 
 ## Project structure
@@ -160,9 +166,10 @@ amm-slippage-lp-simulator/
 ├── slippage.png
 └── src/
     ├── amm.py                # swap, price, slippage functions
-    ├── lp.py                 # impermanent_loss, lp_vs_hold, and breakeven_r_ratio
-    ├── stage3_montecarlo.py  # Monte Carlo simulation
-    └── stage1_slippage.py    # checks and figures
+    ├── lp.py                 # impermanent_loss, lp_vs_hold, and breakeven_k_ratio
+    ├── stage1_slippage.py    # checks and figures 
+    └── stage3_montecarlo.py  # Monte Carlo simulation
+
 ```
 
 ## Roadmap
